@@ -1,0 +1,44 @@
+import sqlite3
+
+class Database:
+    def __init__(self, db_name):
+        self.conn = sqlite3.connect(db_name)
+        self.cursor = self.conn.cursor()
+        self.cursor.execute('''
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY,
+                username TEXT NOT NULL,
+                password TEXT NOT NULL
+            )
+        ''')
+        self.conn.commit()
+
+    def create_user(self, username, password):
+        try:
+            self.cursor.execute("INSERT INTO users (username, password) VALUES (?, ?)", (username, password))
+            self.conn.commit()
+        except sqlite3.Error as e:
+            print(f"Error creating user: {e}")
+
+    def get_all_users(self):
+        self.cursor.execute('SELECT * FROM users')
+        rows = self.cursor.fetchall()
+        return [dict(id=row[0], username=row[1], password=row[2]) for row in rows]
+
+    def delete_user(self, id):
+        try:
+            self.cursor.execute("DELETE FROM users WHERE id=?", (id,))
+            self.conn.commit()
+        except sqlite3.Error as e:
+            print(f"Error deleting user: {e}")
+
+# Usage
+db = Database('users.db')
+
+print(db.get_all_users())
+
+db.create_user('john', '123')
+print(db.get_all_users())
+
+db.delete_user(1)
+print(db.get_all_users())

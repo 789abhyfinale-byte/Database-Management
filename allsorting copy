@@ -1,0 +1,56 @@
+import time
+import numpy as np
+import matplotlib.pyplot as plt
+
+def selection(arr):
+    for i in range(len(arr)):
+        min_idx = i
+        for j in range(i + 1, len(arr)):
+            if arr[j] < arr[min_idx]:
+                min_idx = j
+        arr[i], arr[min_idx] = arr[min_idx], arr[i]
+
+def insertion(arr):
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i - 1
+        while j >= 0 and arr[j] > key:
+            arr[j + 1] = arr[j]
+            j -= 1
+        arr[j + 1] = key
+
+def bubble(arr):
+    n = len(arr)
+    for i in range(n):
+        for j in range(n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+
+sorts = [
+    {"name": "selection", "sort": selection},
+    {"name": "insertion", "sort": insertion},
+    {"name": "bubble", "sort": bubble}
+]
+
+elements = np.array([i * 1000 for i in range(1, 6)])
+
+for sort in sorts:
+    times = []
+    for n in elements:
+        arr = np.random.randint(1000, size=n)
+        arrcopy = arr.copy()
+        
+        start = time.time()
+        sort["sort"](arrcopy)
+        end = time.time()
+        
+        times.append(end - start)
+        print(f"{sort['name']} sorted", n, "elements in", end - start, "s")
+
+    plt.plot(elements, times, label=sort["name"], marker='o')
+
+plt.xlabel('list length')
+plt.ylabel('time complexity') 
+plt.grid()
+plt.legend()
+plt.show()
